@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu · Alex Eats</title>
+<meta name="description" content="Today's Alex Eats menu: koshary, fiteer, hawawshi, grilled fish and more from Alexandria kitchens. Prices in EGP.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B3A6E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alex Eats">
+<meta property="og:title" content="Menu · Alex Eats">
+<meta property="og:description" content="Today's Alex Eats menu: koshary, fiteer, hawawshi, grilled fish and more from Alexandria kitchens. Prices in EGP.">
+<meta property="og:image" content="images/hero.svg">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+
+<!-- Fonts: Ubuntu (display/body) + IBM Plex Sans Arabic (Session 8) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap">
+<!-- Font Awesome (icons only, always aria-hidden or paired with text) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+<!-- Tailwind CSS 4 in the browser (no build step). This script is the Tailwind runtime, NOT page JavaScript:
+     it reads the classes in this page and the @theme tokens below and writes the CSS.
+     The @theme block is identical on every page. In the course (Session 7) it moves to src/input.css and the CLI build. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+    /* No import line here on purpose: the browser runtime adds Tailwind's theme, preflight and utilities for you.
+       (In the CLI build of Session 7, src/input.css starts with the import line instead.) */
+
+    /* ───── Alex Eats design tokens (Sessions 6, 7 and 8) ─────
+       @theme tokens become utilities: bg-brand-navy, text-brand-sun, rounded-card, shadow-card, font-arabic … */
+    @theme {
+      /* Brand */
+      --color-brand-navy: #0B3A6E;
+      --color-brand-navy-dark: #082B52;
+      --color-brand-teal: #4BA9C8;
+      --color-brand-sun: #E3B544;
+      --color-brand-sun-light: #F0C658;
+      --color-brand-red: #C93B32;
+      --color-brand-cream: #FBF6EA;
+      --color-brand-ink: #0E2238;
+      --color-brand-focus: #1F7FA6;      /* focus ring that passes 3:1 on light surfaces */
+      /* Neutrals */
+      --color-muted: #5B6B7F;
+      --color-line: #D5DEE8;
+      --color-price-bg: #FBF0D2;
+      /* Night mode (prefers-color-scheme: dark) */
+      --color-night: #0A1626;
+      --color-night-card: #13233A;
+      --color-mist: #E6EDF5;
+      --color-sky: #8EC3EA;
+      /* Type */
+      --font-sans: "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+      --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+      /* Shape */
+      --radius-card: 1rem;
+      --shadow-card: 0 8px 24px -12px rgb(11 58 110 / 0.4);
+    }
+
+    /* Custom utilities: one job each, they work with every variant (hover:, md:, dark: …) */
+    @utility text-heading {
+      color: var(--color-brand-navy);
+      @variant dark { color: var(--color-sky); }
+    }
+    @utility text-subtle {
+      color: var(--color-muted);
+      @variant dark { color: color-mix(in oklab, var(--color-mist) 72%, transparent); }
+    }
+    @utility price {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--color-brand-navy);
+      @variant dark { color: var(--color-sky); }
+    }
+
+    @layer base {
+      html { scroll-padding-top: 5rem; }
+      button:not(:disabled), summary, label[for], select { cursor: pointer; }
+      /* Never remove the focus ring: restyle it (Session 4 / WCAG 2.4.7). Sun on dark surfaces. */
+      :focus-visible {
+        outline: 3px solid var(--color-brand-focus);
+        outline-offset: 2px;
+        @variant dark { outline-color: var(--color-brand-sun); }
+      }
+      .on-dark :focus-visible { outline-color: var(--color-brand-sun); }
+    }
+
+    /* @layer components, used sparingly (Session 8): only patterns repeated on many pages */
+    @layer components {
+      .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center font-bold
+               transition duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100
+               disabled:cursor-not-allowed disabled:opacity-50;
+      }
+      .btn-primary { @apply bg-brand-sun text-brand-ink hover:bg-brand-sun-light; }
+      .btn-navy {
+        @apply bg-brand-navy text-white hover:bg-brand-navy-dark dark:bg-sky dark:text-night dark:hover:bg-white;
+      }
+      .btn-ghost {
+        @apply border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white
+               dark:border-sky dark:text-sky dark:hover:bg-sky dark:hover:text-night;
+      }
+      .btn-ghost-light { @apply border-2 border-white/80 text-white hover:bg-white hover:text-brand-navy; }
+      .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-price-bg px-3 py-1 text-sm font-semibold text-brand-navy
+               dark:bg-white/10 dark:text-sky;
+      }
+      .card { @apply rounded-card bg-white shadow-card dark:bg-night-card dark:shadow-none dark:ring-1 dark:ring-white/10; }
+      .nav-link {
+        @apply rounded-lg px-3 py-2 font-medium hover:bg-white/10 hover:text-brand-sun
+               aria-[current=page]:bg-white/15 aria-[current=page]:text-brand-sun;
+      }
+      .field {
+        @apply block min-h-11 w-full rounded-xl border-2 border-line bg-white px-3 py-2 text-brand-ink
+               placeholder:text-muted dark:border-white/25 dark:bg-night dark:text-mist dark:placeholder:text-mist/60;
+      }
+      .label { @apply mb-1 block font-bold; }
+      .hint { @apply mt-1 text-sm text-subtle; }
+      .error { @apply mt-1 text-sm font-bold text-brand-red dark:text-red-300; }
+    }
+</style>
+</head>
+<body class="bg-brand-cream font-sans text-brand-ink antialiased dark:bg-night dark:text-mist">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-sun focus:px-4 focus:py-3 focus:font-bold focus:text-brand-ink">Skip to main content</a>
+
+<header id="site-header" class="on-dark sticky top-0 z-40 bg-brand-navy text-white shadow-md">
+  <div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 md:gap-4 md:px-8">
+    <a href="index.html" class="flex items-center gap-2 rounded-lg py-1 font-display text-xl font-bold">
+      <img src="images/logo.svg" alt="" width="36" height="36" class="size-9">
+      Alex Eats
+    </a>
+
+    <div class="ms-auto flex items-center gap-1">
+      <nav aria-label="Main" class="hidden md:block">
+        <ul class="flex items-center gap-1">
+        <li><a href="menu.html" class="nav-link" aria-current="page">Menu</a></li>
+        <li><a href="restaurants.html" class="nav-link">Kitchens</a></li>
+        <li><a href="index.html#areas" class="nav-link">Where we deliver</a></li>
+        <li><a href="about.html" class="nav-link">About us</a></li>
+        </ul>
+      </nav>
+
+      <a href="cart.html" id="cart-link" class="nav-link inline-flex min-h-11 items-center gap-2">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        <span class="sr-only md:not-sr-only">Cart</span>
+        <span id="cart-count" class="inline-flex min-w-6 justify-center rounded-full bg-brand-sun px-1.5 text-sm font-bold text-brand-ink">0</span>
+        <span class="sr-only">items</span>
+      </a>
+      <a href="sign-in.html" class="nav-link inline-flex min-h-11 items-center gap-2">
+        <i class="fa-regular fa-user" aria-hidden="true"></i>
+        <span class="sr-only lg:not-sr-only">Sign in</span>
+      </a>
+      <a href="index-ar.html" lang="ar" hreflang="ar" class="nav-link hidden min-h-11 items-center sm:inline-flex">عربي</a>
+      <a href="order.html" class="btn btn-primary ms-2 hidden lg:inline-flex">Order now</a>
+
+      <!-- Mobile menu: CSS-only (the ! suffix = important: Font Awesome CSS is unlayered, so it would beat layered Tailwind utilities) (details/summary, works without JavaScript).
+           JS HOOK (Session 11, events): optional enhancement on #mobile-menu, e.g. close it on Escape or after a link click. -->
+      <nav aria-label="Main (mobile)" class="md:hidden">
+        <details id="mobile-menu" data-js="mobile-menu" class="group">
+          <summary class="nav-link flex min-h-11 list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+            <i class="fa-solid fa-bars group-open:hidden!" aria-hidden="true"></i>
+            <i class="fa-solid fa-xmark hidden! group-open:inline!" aria-hidden="true"></i>
+            <span class="sr-only">Menu</span>
+          </summary>
+          <ul class="absolute inset-x-0 top-full border-t border-white/15 bg-brand-navy px-4 py-3 shadow-lg">
+        <li><a href="menu.html" class="nav-link block py-3" aria-current="page">Menu</a></li>
+        <li><a href="restaurants.html" class="nav-link block py-3">Kitchens</a></li>
+        <li><a href="index.html#areas" class="nav-link block py-3">Where we deliver</a></li>
+        <li><a href="about.html" class="nav-link block py-3">About us</a></li>
+            <li><a href="index-ar.html" lang="ar" hreflang="ar" class="nav-link block py-3 sm:hidden">عربي</a></li>
+            <li class="pt-2"><a href="order.html" class="btn btn-primary w-full">Order now</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12 focus:outline-none">
+
+<header class="mb-8 max-w-3xl">
+  <h1 class="font-display text-3xl font-bold text-balance text-heading md:text-4xl"><i class="fa-solid fa-bowl-food me-2 text-brand-sun" aria-hidden="true"></i>Today's menu</h1>
+  <p class="mt-3 text-lg text-subtle">Eight dishes from three Alexandria kitchens. The menu changes every morning at 8 AM, so what you see is what is cooking today.</p>
+</header>
+
+<!-- JS HOOK (Sessions 11, 14): filters. Today the form works with a plain GET (menu.html?q=…&category=…&sort=…&area=…), a "share link".
+     With JS: listen to input/change on #menu-filters, filter the array, redraw #menu-list, announce the count in #menu-status. -->
+<form id="menu-filters" data-js="menu-filters" action="menu.html" method="get" role="search" aria-label="Filter the menu" class="card mb-8 grid gap-5 p-4 md:p-6">
+  <div class="grid gap-4 md:grid-cols-[1fr_14rem]">
+    <div>
+      <label for="menu-search" class="label">Search dishes</label>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden="true"></i>
+        <input id="menu-search" name="q" type="search" autocomplete="off" placeholder="Try koshary, fish, sweet…" class="field ps-10">
+      </div>
+    </div>
+    <div>
+      <label for="menu-sort" class="label">Sort by</label>
+      <select id="menu-sort" name="sort" class="field">
+        <option value="recommended" selected>Recommended</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+  <fieldset>
+    <legend class="label">Category</legend>
+    <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer"><input type="radio" name="category" value="all" class="peer sr-only" checked><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">All</span></label>
+          <label class="cursor-pointer"><input type="radio" name="category" value="Main" class="peer sr-only"><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">Main dishes</span></label>
+          <label class="cursor-pointer"><input type="radio" name="category" value="Sandwich" class="peer sr-only"><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">Sandwiches</span></label>
+          <label class="cursor-pointer"><input type="radio" name="category" value="Bakery" class="peer sr-only"><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">Bakery</span></label>
+          <label class="cursor-pointer"><input type="radio" name="category" value="Dessert" class="peer sr-only"><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">Desserts</span></label>
+          <label class="cursor-pointer"><input type="radio" name="category" value="Drink" class="peer sr-only"><span class="chip border-2 border-transparent peer-checked:bg-brand-navy peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-focus dark:peer-checked:bg-sky dark:peer-checked:text-night">Drinks</span></label>
+    </div>
+  </fieldset>
+  <div class="flex flex-wrap items-center gap-3">
+    <!-- Fallback for no-JS: JS can hide this button once filtering is live -->
+    <button type="submit" class="btn btn-navy" data-js="no-js-fallback"><i class="fa-solid fa-filter" aria-hidden="true"></i> Apply filters</button>
+    <button type="reset" id="menu-clear-filters" class="btn btn-ghost">Clear</button>
+  </div>
+</form>
+
+<div class="grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
+  <section aria-labelledby="results-title">
+    <h2 id="results-title" class="sr-only">Dishes</h2>
+    <!-- JS HOOK (Session 13): status line for loading / count / error -->
+    <p id="menu-status" role="status" aria-live="polite" class="mb-4 font-bold text-subtle">8 dishes</p>
+
+    <!-- JS HOOK (Session 13): three states that start hidden. Show #menu-loading while fetch is pending, #menu-empty when no dish matches, #menu-error (with #menu-retry) when it fails -->
+    <ul id="menu-loading" hidden aria-hidden="true" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <li class="card animate-pulse overflow-hidden motion-reduce:animate-none"><div class="aspect-4/3 bg-line dark:bg-white/10"></div><div class="space-y-3 p-4"><div class="h-5 w-2/3 rounded bg-line dark:bg-white/10"></div><div class="h-4 w-full rounded bg-line dark:bg-white/10"></div><div class="h-10 w-1/2 rounded-full bg-line dark:bg-white/10"></div></div></li>
+<li class="card animate-pulse overflow-hidden motion-reduce:animate-none"><div class="aspect-4/3 bg-line dark:bg-white/10"></div><div class="space-y-3 p-4"><div class="h-5 w-2/3 rounded bg-line dark:bg-white/10"></div><div class="h-4 w-full rounded bg-line dark:bg-white/10"></div><div class="h-10 w-1/2 rounded-full bg-line dark:bg-white/10"></div></div></li>
+<li class="card animate-pulse overflow-hidden motion-reduce:animate-none"><div class="aspect-4/3 bg-line dark:bg-white/10"></div><div class="space-y-3 p-4"><div class="h-5 w-2/3 rounded bg-line dark:bg-white/10"></div><div class="h-4 w-full rounded bg-line dark:bg-white/10"></div><div class="h-10 w-1/2 rounded-full bg-line dark:bg-white/10"></div></div></li>
+    </ul>
+    <div id="menu-empty" hidden class="card p-8 text-center">
+      <i class="fa-regular fa-face-frown text-4xl text-brand-sun" aria-hidden="true"></i>
+      <h3 class="mt-3 font-display text-xl font-bold text-heading">No dishes match your search</h3>
+      <p class="mt-1 text-subtle">Try another word or clear the filters.</p>
+    </div>
+    <div id="menu-error" hidden role="alert" class="card p-8 text-center">
+      <i class="fa-solid fa-triangle-exclamation text-4xl text-brand-red dark:text-red-300" aria-hidden="true"></i>
+      <h3 class="mt-3 font-display text-xl font-bold text-heading">We could not load the menu</h3>
+      <p class="mt-1 text-subtle">The kitchens are slow right now. Try again in a minute.</p>
+      <button type="button" id="menu-retry" class="btn btn-navy mt-4">Try again</button>
+    </div>
+
+    <ul id="menu-list" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+<li class="@container group" data-id="1" data-category="Main" data-kitchen="koshary-el-raml" data-price="65" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/koshary.svg" alt="A bowl of koshary with crispy onions and red tomato sauce" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Koshary large</h3><button type="button" data-action="favourite" data-id="1" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Koshary large to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Lentils, rice, pasta and crispy onions with spicy tomato sauce.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Main</span>
+        <a href="restaurants/koshary-el-raml.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Koshary El Raml</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>65 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="1"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Koshary large</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="2" data-category="Bakery" data-kitchen="fiteer-miami" data-price="90" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/fiteer.svg" alt="A stack of golden flaky fiteer on a white plate" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Fiteer meshaltet</h3><button type="button" data-action="favourite" data-id="2" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Fiteer meshaltet to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Flaky layers with honey and cream.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Bakery</span>
+        <a href="restaurants/fiteer-miami.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Fiteer Miami</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>90 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="2"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Fiteer meshaltet</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="3" data-category="Sandwich" data-kitchen="koshary-el-raml" data-price="35" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/liver.svg" alt="A liver sandwich in baladi bread with salad" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Liver sandwich (Alexandrian)</h3><button type="button" data-action="favourite" data-id="3" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Liver sandwich (Alexandrian) to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Spiced Alexandrian liver in crisp baladi bread with tahini and pickles.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Sandwich</span>
+        <a href="restaurants/koshary-el-raml.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Koshary El Raml</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>35 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="3"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Liver sandwich (Alexandrian)</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="4" data-category="Drink" data-kitchen="koshary-el-raml" data-price="30" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/sobia.svg" alt="A tall glass of white sobia with a red straw" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Sobia</h3><button type="button" data-action="favourite" data-id="4" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Sobia to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Chilled, creamy coconut-and-milk drink, an Alexandria summer classic.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Drink</span>
+        <a href="restaurants/koshary-el-raml.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Koshary El Raml</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>30 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="4"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Sobia</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="5" data-category="Dessert" data-kitchen="fiteer-miami" data-price="55" data-available="false">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 opacity-75">
+    <img src="images/dishes/omali.svg" alt="A bowl of Om Ali with golden top and nuts" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5 grayscale">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Om Ali</h3><button type="button" data-action="favourite" data-id="5" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Om Ali to favourites</span></button>
+      </div>
+      <p class="chip w-fit"><i class="fa-regular fa-clock" aria-hidden="true"></i> Sold out today</p>
+      <p class="text-sm text-subtle">Puff pastry, milk, nuts and raisins baked until golden.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Dessert</span>
+        <a href="restaurants/fiteer-miami.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Fiteer Miami</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>55 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="5" disabled>Sold out</button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="6" data-category="Main" data-kitchen="bahary-fish" data-price="210" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/fish.svg" alt="A grilled fish with a lemon slice on a white plate" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Grilled fish meal</h3><button type="button" data-action="favourite" data-id="6" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Grilled fish meal to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Fresh catch grilled with lemon and herbs, served with rice and salad.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Main</span>
+        <a href="restaurants/bahary-fish.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Bahary Fish</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>210 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="6"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Grilled fish meal</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="7" data-category="Sandwich" data-kitchen="fiteer-miami" data-price="70" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/hawawshi.svg" alt="A crisp hawawshi sandwich on a plate" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Hawawshi</h3><button type="button" data-action="favourite" data-id="7" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Hawawshi to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Baladi bread stuffed with spiced minced meat and baked until crisp.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Sandwich</span>
+        <a href="restaurants/fiteer-miami.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Fiteer Miami</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>70 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="7"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Hawawshi</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+<li class="@container group" data-id="8" data-category="Main" data-kitchen="bahary-fish" data-price="85" data-available="true">
+  <article class="card flex h-full flex-col overflow-hidden transition duration-200 @md:flex-row group-hover:-translate-y-1 group-hover:shadow-lg motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <img src="images/dishes/molokhia.svg" alt="A bowl of green molokhia topped with white rice" width="800" height="600" loading="lazy" decoding="async" class="aspect-4/3 w-full object-cover @md:aspect-auto @md:w-2/5">
+    <div class="flex flex-1 flex-col gap-2 p-4">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-display text-lg font-bold text-heading">Molokhia with rice</h3><button type="button" data-action="favourite" data-id="8" aria-pressed="false"
+            class="grid size-11 shrink-0 place-items-center rounded-full text-brand-red hover:bg-brand-red/10 dark:text-red-300">
+            <i class="fa-regular fa-heart" aria-hidden="true"></i><span class="sr-only">Save Molokhia with rice to favourites</span></button>
+      </div>
+      
+      <p class="text-sm text-subtle">Slow-cooked green molokhia with garlic and coriander, served with white rice and a squeeze of lemon.</p>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span class="chip">Main</span>
+        <a href="restaurants/bahary-fish.html" class="underline underline-offset-4 hover:text-brand-navy dark:hover:text-sky"><i class="fa-solid fa-store me-1" aria-hidden="true"></i>Bahary Fish</a>
+      </p>
+      <div class="mt-auto flex items-center justify-between gap-3 pt-3">
+        <p class="price text-lg"><span class="sr-only">Price: </span>85 EGP</p>
+        <button type="button" class="btn btn-primary" data-action="add-to-cart" data-id="8"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i>Add to cart<span class="sr-only">: Molokhia with rice</span></button>
+      </div>
+    </div>
+  </article>
+</li>
+    </ul>
+  </section>
+
+  <!-- Cart panel (Session 11: #cart-list, #cart-count, #cart-summary, #cart-status, #area) -->
+  <aside id="cart-panel" aria-labelledby="cart-title" class="card p-5 lg:sticky lg:top-24">
+    <h2 id="cart-title" class="font-display text-xl font-bold text-heading"><i class="fa-solid fa-cart-shopping me-2 text-brand-sun" aria-hidden="true"></i>Your cart</h2>
+    <ul id="cart-list" class="mt-4 divide-y divide-line dark:divide-white/15">
+      <li id="cart-empty" class="py-3 text-subtle">Your cart is empty. Tap “Add to cart” on a dish to start.</li>
+      <!-- JS HOOK: lines are rendered here, e.g. "2 × Koshary large · 130 EGP" -->
+    </ul>
+    <p id="cart-status" role="status" class="sr-only"></p>
+    <div class="mt-4">
+      <label for="area" class="label">Delivery area</label>
+      <select id="area" name="area" class="field">
+<option value="raml-station" data-fee="20" data-minutes="25">Raml Station · 20 EGP</option>
+<option value="smouha" data-fee="25" data-minutes="30" selected>Smouha · 25 EGP</option>
+<option value="sidi-gaber" data-fee="25" data-minutes="30">Sidi Gaber · 25 EGP</option>
+<option value="stanley" data-fee="30" data-minutes="35">Stanley · 30 EGP</option>
+<option value="gleem" data-fee="30" data-minutes="35">Gleem · 30 EGP</option>
+<option value="miami" data-fee="35" data-minutes="40">Miami · 35 EGP</option>
+<option value="montaza" data-fee="45" data-minutes="50">Montaza · 45 EGP</option>
+<option value="agami" data-fee="50" data-minutes="60">Agami · 50 EGP</option>
+</select>
+      <p class="hint">The delivery fee changes with your area.</p>
+    </div>
+    <dl class="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2" id="cart-summary">
+      <dt class="text-subtle">Subtotal</dt><dd class="price text-end">0 EGP</dd>
+      <dt class="text-subtle">Delivery</dt><dd class="price text-end">0 EGP</dd>
+      <dt class="mt-2 border-t border-line pt-3 text-lg font-bold dark:border-white/15">Total</dt><dd class="price mt-2 border-t border-line pt-3 text-end text-xl dark:border-white/15">0 EGP</dd>
+    </dl>
+    <p class="hint">Free delivery on orders over 400 EGP.</p>
+    <div class="mt-5 flex flex-col gap-3">
+      <a href="order.html" class="btn btn-primary">Go to checkout <i class="fa-solid fa-arrow-right rtl:rotate-180" aria-hidden="true"></i></a>
+      <a href="cart.html" class="btn btn-ghost">View full cart</a>
+    </div>
+  </aside>
+</div>
+
+</main>
+
+<footer class="on-dark mt-16 bg-brand-ink text-slate-300">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 md:px-8 lg:grid-cols-4">
+    <div class="flex flex-col gap-3">
+      <a href="index.html" class="flex items-center gap-2 font-display text-xl font-bold text-white">
+        <img src="images/logo.svg" alt="" width="36" height="36" class="size-9" loading="lazy">
+        Alex Eats
+      </a>
+      <p>Food from Alexandria's local kitchens, delivered in 30 minutes and paid in EGP.</p>
+      <p lang="ar" class="font-arabic">أكل بيتي من مطابخ إسكندرية</p>
+    </div>
+
+    <nav aria-labelledby="footer-explore">
+      <h2 id="footer-explore" class="mb-3 font-display text-lg font-bold text-white">Explore</h2>
+      <ul class="flex flex-col gap-2">
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="menu.html">Today's menu</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="restaurants.html">Partner kitchens</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="order.html#fees">Delivery fees</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="ask.html">Ask the menu</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="orders.html">My orders</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="about.html">About us</a></li>
+        <li><a class="underline-offset-4 hover:text-brand-sun hover:underline" href="index-ar.html" lang="ar" hreflang="ar">النسخة العربية</a></li>
+      </ul>
+    </nav>
+
+    <section aria-labelledby="footer-contact">
+      <h2 id="footer-contact" class="mb-3 font-display text-lg font-bold text-white">Contact</h2>
+      <address class="flex flex-col gap-2 not-italic">
+        <a class="inline-flex items-center gap-2 hover:text-brand-sun" href="tel:+201000000000"><i class="fa-solid fa-phone w-5 text-brand-sun" aria-hidden="true"></i><bdi dir="ltr">+20 100 000 0000</bdi></a>
+        <a class="inline-flex items-center gap-2 hover:text-brand-sun" href="mailto:hello@alexeats.example"><i class="fa-regular fa-envelope w-5 text-brand-sun" aria-hidden="true"></i>hello@alexeats.example</a>
+        <a class="inline-flex items-center gap-2 hover:text-brand-sun" href="https://wa.me/201000000000"><i class="fa-brands fa-whatsapp w-5 text-brand-sun" aria-hidden="true"></i>WhatsApp us</a>
+        <p class="inline-flex items-center gap-2"><i class="fa-regular fa-clock w-5 text-brand-sun" aria-hidden="true"></i>
+          <span>We cook from <time datetime="09:00">9 AM</time> to <time datetime="01:00">1 AM</time></span></p>
+      </address>
+    </section>
+
+    <section aria-labelledby="footer-areas">
+      <h2 id="footer-areas" class="mb-3 font-display text-lg font-bold text-white">We deliver to</h2>
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-1">
+          <li>Raml Station</li>
+          <li>Smouha</li>
+          <li>Sidi Gaber</li>
+          <li>Stanley</li>
+          <li>Gleem</li>
+          <li>Miami</li>
+          <li>Montaza</li>
+          <li>Agami</li>
+      </ul>
+    </section>
+  </div>
+  <div class="border-t border-white/10">
+    <p class="mx-auto max-w-6xl px-4 py-5 text-sm text-slate-400 md:px-8">© 2026 Alex Eats · Alexandria, Egypt · A static training sample for the Skills Dynamix FED-101 course.</p>
+  </div>
+</footer>
+
+<!-- COURSE JS (Session 11: the DOM and events).
+     No JavaScript is shipped in this static build. When the course reaches that session, add the page script
+     here, right before the closing body tag (a script tag with src="js/app.js", type="module" and defer),
+     and use the ids and data-* hooks marked with "JS HOOK" comments on this page. -->
+</body>
+</html>
