@@ -1,0 +1,45 @@
+export const features = [
+    'User Registration',
+    'Login / Logout',
+    'Login with Google',
+    'Login with Apple',
+    'Login with Facebook',
+    'Email Verification',
+    'Phone Number Verification (OTP)',
+    'Forgot Password',
+    'Reset Password',
+    'Change Password',
+    'Two-Factor Authentication (2FA)',
+    'Biometric Authentication (Fingerprint / Face ID)',
+    'Remember Me',
+    'Session Management',
+    'Account Deactivation',
+    'Account Deletion',
+];
+
+export const services = [
+    'Splash Screen',
+    'Onboarding Screens',
+    'Home Dashboard',
+    'Bottom Navigation Bar',
+    'Side Navigation Drawer',
+    'Search Bar',
+    'Global Search',
+    'Categories',
+    'Featured Items',
+    'Recommended Items',
+    'Recently Viewed Items',
+    'Trending Items',
+    'Pull to Refresh',
+    'Infinite Scrolling',
+];
+
+export const contacts = [
+    'Tel.: +20312355',
+    'Tel.: +20312356',
+    'Tel.: +20312357',
+    'Mobile.: +2012312355',
+    'Mobile.: +2012312356',
+    'Mobile.: +2012312357',
+    'Address.: 15 Roma street, Alexandria, Egypt',
+]

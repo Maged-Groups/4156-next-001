@@ -2,29 +2,39 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Nav from '@/components/Nav';
 
+import Table from '@/components/entities/users/Table';
+import CustomersTable from '@/components/entities/customers/Table'
+
+import  { features, services as ourServices } from '@/data/consts'
+
+const servicesList = ourServices.map(service => <li key={service} className='border-b mx-3 p-2'>{service}</li>);
 
 export default function About() {
+
     return (
         <div>
-            <Header></Header>
-            <Nav></Nav>
-            <h1 class='text-3xl font-black text-sky-800'>About us page</h1>
+            <Header />
+            <Nav />
+            <h1 className='text-3xl font-black text-sky-800'>About us page</h1>
             <p>This is a paragraph</p>
+
+            <Table />
+            
+            <CustomersTable />
+
+            <Table />
+
             <ul>
-                <li>Lorem, ipsum.</li>
-                <li>Corporis, laboriosam!</li>
-                <li>Ipsum, reprehenderit.</li>
-                <li>Earum, quidem.</li>
-                <li>Quo, non.</li>
-                <li>In, culpa.</li>
-                <li>Commodi, ducimus?</li>
-                <li>Labore, ex!</li>
-                <li>Laudantium, soluta?</li>
-                <li>Tenetur, nihil.</li>
+                {features.map(feature => <li key={feature} className='border-b mx-3 p-2'>{feature}</li>)}
             </ul>
 
-            
-            <Footer></Footer>
+            <hr />
+            <hr />
+
+            <ol>
+                {servicesList}
+            </ol>
+            <Footer />
         </div>
     )
 }

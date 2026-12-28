@@ -8,7 +8,8 @@ export default function Contacts() {
         <div>
             <Header></Header>
             <Nav></Nav>
-            <p>This is the contacts page</p>
+            <h2>Our Contact List</h2>
+            <div></div>
             <Footer />
         </div>
     )
